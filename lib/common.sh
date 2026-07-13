@@ -71,7 +71,7 @@ pdf_to_cmyk_tiff() {
 generate_preview() {
     local tiff="$1"
     local basename="${tiff##*/}"
-    local preview="${OUTPUT_DIR}/jpg/${basename%.tiff}_preview.jpg"
+    local preview="${OUTPUT_DIR}/jpg/${basename%.tiff}.jpg"
 
     log "→ Создаём превью (sRGB JPEG)..."
     magick "$tiff" \
@@ -109,10 +109,10 @@ process_frame() {
     fi
     log "→ Используем PDF: $pdf_file"
 
-    local ts
-    ts=$(date '+%Y%m%d_%H%M%S')
+    local pdf_basename
+    pdf_basename="$(basename "$pdf_file" .pdf)"
 
-    local tiff_file="${OUTPUT_DIR}/tiff/${name}_${ts}_${width_cm}x${height_cm}cm_${DPI}dpi_cmyk.tiff"
+    local tiff_file="${OUTPUT_DIR}/tiff/${pdf_basename}.tiff"
 
     pdf_to_cmyk_tiff "$pdf_file" "$tiff_file" "$w_px" "$h_px"
     generate_preview "$tiff_file"

@@ -11,4 +11,4 @@ source "$(dirname "$0")/lib/common.sh"
 process_frame "frame2" "$WIDTH_CM_2" "$HEIGHT_CM_2" "$1"
 
 log ""
-log "✅ Готово: $(ls "${OUTPUT_DIR}"/tiff/frame2_*.tiff 2>/dev/null)"
+log "✅ Готово: $(ls -t "${OUTPUT_DIR}"/tiff/*.tiff 2>/dev/null | head -1)"

@@ -9,4 +9,4 @@ source "$(dirname "$0")/lib/common.sh"
 process_frame "frame1" "$NODE_ID_1" "$WIDTH_CM_1" "$HEIGHT_CM_1"
 
 log ""
-log "✅ Готово: $(ls "${OUTPUT_DIR}"/frame1_*.tiff 2>/dev/null)"
+log "✅ Готово: $(ls "${OUTPUT_DIR}"/tiff/frame1_*.tiff 2>/dev/null)"

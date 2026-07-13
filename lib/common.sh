@@ -29,7 +29,7 @@ fi
 : "${CMYK_PROFILE:?Укажите CMYK_PROFILE в config/settings.sh}"
 : "${OUTPUT_DIR:=./print_output}"
 
-mkdir -p "$OUTPUT_DIR"
+mkdir -p "$OUTPUT_DIR"/{pdf,tiff,jpg}
 
 # --- Функция: см → пиксели ---
 cm_to_px() {
@@ -93,7 +93,8 @@ pdf_to_cmyk_tiff() {
 # --- Функция: создание sRGB-превью для просмотра на macOS ---
 generate_preview() {
     local tiff="$1"
-    local preview="${tiff%.tiff}_preview.jpg"
+    local basename="${tiff##*/}"
+    local preview="${OUTPUT_DIR}/jpg/${basename%.tiff}_preview.jpg"
 
     log "→ Создаём превью (sRGB JPEG)..."
     magick "$tiff" \
@@ -124,8 +125,8 @@ process_frame() {
     local ts
     ts=$(date '+%Y%m%d_%H%M%S')
 
-    local pdf_file="${OUTPUT_DIR}/${name}_${ts}_export.pdf"
-    local tiff_file="${OUTPUT_DIR}/${name}_${ts}_${width_cm}x${height_cm}cm_${DPI}dpi_cmyk.tiff"
+    local pdf_file="${OUTPUT_DIR}/pdf/${name}_${ts}_export.pdf"
+    local tiff_file="${OUTPUT_DIR}/tiff/${name}_${ts}_${width_cm}x${height_cm}cm_${DPI}dpi_cmyk.tiff"
 
     export_figma_pdf "$node_id" "$pdf_file"
     pdf_to_cmyk_tiff "$pdf_file" "$tiff_file" "$w_px" "$h_px"

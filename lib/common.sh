@@ -74,6 +74,9 @@ pdf_to_cmyk_tiff() {
         -resample "$DPI" \
         -resize "${width_px}x${height_px}!" \
         -filter Lanczos \
+        -background white \
+        -flatten \
+        -alpha off \
         -colorspace CMYK \
         -profile "$CMYK_PROFILE" \
         -depth 8 \
@@ -85,6 +88,20 @@ pdf_to_cmyk_tiff() {
     local filesize
     filesize=$(du -h "$tiff" | cut -f1)
     log "✓ Готово: $tiff ($filesize)"
+}
+
+# --- Функция: создание sRGB-превью для просмотра на macOS ---
+generate_preview() {
+    local tiff="$1"
+    local preview="${tiff%.tiff}_preview.jpg"
+
+    log "→ Создаём превью (sRGB JPEG)..."
+    magick "$tiff" \
+        -colorspace sRGB \
+        -resize 1920x \
+        -quality 85 \
+        "$preview"
+    log "✓ Превью: $preview"
 }
 
 # --- Функция: обработка одного фрейма ---
@@ -112,4 +129,5 @@ process_frame() {
 
     export_figma_pdf "$node_id" "$pdf_file"
     pdf_to_cmyk_tiff "$pdf_file" "$tiff_file" "$w_px" "$h_px"
+    generate_preview "$tiff_file"
 }

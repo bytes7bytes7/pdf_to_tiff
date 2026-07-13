@@ -65,13 +65,18 @@ pdf_to_cmyk_tiff() {
     local width_px="$3"
     local height_px="$4"
 
-    log "→ Растеризуем ${width_px}×${height_px} px (${DPI} DPI)..."
+    local supersample_dpi=$((DPI * 2))
+    log "→ Растеризуем ${width_px}×${height_px} px (${DPI} DPI, суперсэмплинг ${supersample_dpi} DPI)..."
 
     magick \
-        -density "$DPI" \
+        -density "$supersample_dpi" \
         "$pdf" \
+        -resample "$DPI" \
         -resize "${width_px}x${height_px}!" \
+        -filter Lanczos \
+        -colorspace CMYK \
         -profile "$CMYK_PROFILE" \
+        -depth 8 \
         -compress LZW \
         -units PixelsPerInch \
         -density "$DPI" \
@@ -99,8 +104,11 @@ process_frame() {
     h_px=$(cm_to_px "$height_cm" "$DPI")
     log "  Размер: ${w_px}×${h_px} px (~$(( w_px * h_px / 1000000 )) Мп)"
 
-    local pdf_file="${OUTPUT_DIR}/${name}_export.pdf"
-    local tiff_file="${OUTPUT_DIR}/${name}_${width_cm}x${height_cm}cm_${DPI}dpi_cmyk.tiff"
+    local ts
+    ts=$(date '+%Y%m%d_%H%M%S')
+
+    local pdf_file="${OUTPUT_DIR}/${name}_${ts}_export.pdf"
+    local tiff_file="${OUTPUT_DIR}/${name}_${ts}_${width_cm}x${height_cm}cm_${DPI}dpi_cmyk.tiff"
 
     export_figma_pdf "$node_id" "$pdf_file"
     pdf_to_cmyk_tiff "$pdf_file" "$tiff_file" "$w_px" "$h_px"

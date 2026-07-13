@@ -1,1 +1,2 @@
-config/
+# Приватный конфиг — не коммитится
+config/settings.sh

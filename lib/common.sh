@@ -23,8 +23,6 @@ else
 fi
 
 # --- Проверка обязательных переменных ---
-: "${FIGMA_TOKEN:?Укажите FIGMA_TOKEN в config/settings.sh}"
-: "${FILE_KEY:?Укажите FILE_KEY в config/settings.sh}"
 : "${DPI:=300}"
 : "${CMYK_PROFILE:?Укажите CMYK_PROFILE в config/settings.sh}"
 : "${OUTPUT_DIR:=./print_output}"
@@ -35,40 +33,6 @@ mkdir -p "$OUTPUT_DIR"/{pdf,tiff,jpg}
 cm_to_px() {
     # $1 = см, $2 = DPI
     echo "scale=0; ($1 * $2) / 2.54" | bc
-}
-
-# --- Функция: экспорт Figma → PDF ---
-export_figma_pdf() {
-    local node_id="$1"
-    local output="$2"
-
-    log "→ Запрашиваем экспорт node ${node_id}..."
-
-    local response
-    response=$(curl -s -w "\n%{http_code}" -H "X-Figma-Token: $FIGMA_TOKEN" \
-        "https://api.figma.com/v1/images/${FILE_KEY}?ids=${node_id}&format=pdf")
-
-    local http_code
-    http_code=$(echo "$response" | tail -1)
-    local body
-    body=$(echo "$response" | sed '$d')
-
-    if [ "$http_code" != "200" ]; then
-        log "❌ HTTP ${http_code}: ${body}"
-        exit 1
-    fi
-
-    local image_url
-    image_url=$(echo "$body" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['images']['${node_id}'])")
-
-    if [ "$image_url" = "None" ] || [ -z "$image_url" ]; then
-        log "❌ Ошибка: не удалось получить URL для node ${node_id}"
-        log "   Ответ API: ${body}"
-        exit 1
-    fi
-
-    curl -s -o "$output" "$image_url"
-    log "✓ PDF сохранён: $output"
 }
 
 # --- Функция: PDF → CMYK TIFF ---
@@ -119,11 +83,13 @@ generate_preview() {
 }
 
 # --- Функция: обработка одного фрейма ---
+# Аргументы: name width_cm height_cm [pdf_path]
+#   pdf_path — путь к PDF (по умолчанию: print_output/pdf/<name>.pdf)
 process_frame() {
     local name="$1"
-    local node_id="$2"
-    local width_cm="$3"
-    local height_cm="$4"
+    local width_cm="$2"
+    local height_cm="$3"
+    local pdf_file="${4:-${OUTPUT_DIR}/pdf/${name}.pdf}"
 
     log "============================================"
     log "  ${name} — полотно ${width_cm}×${height_cm} см"
@@ -135,13 +101,19 @@ process_frame() {
     h_px=$(cm_to_px "$height_cm" "$DPI")
     log "  Размер: ${w_px}×${h_px} px (~$(( w_px * h_px / 1000000 )) Мп)"
 
+    if [ ! -f "$pdf_file" ]; then
+        log "❌ PDF не найден: $pdf_file"
+        log "   Использование: $0 [путь_к_pdf]"
+        log "   Или положи PDF в ${OUTPUT_DIR}/pdf/${name}.pdf"
+        exit 1
+    fi
+    log "→ Используем PDF: $pdf_file"
+
     local ts
     ts=$(date '+%Y%m%d_%H%M%S')
 
-    local pdf_file="${OUTPUT_DIR}/pdf/${name}_${ts}_export.pdf"
     local tiff_file="${OUTPUT_DIR}/tiff/${name}_${ts}_${width_cm}x${height_cm}cm_${DPI}dpi_cmyk.tiff"
 
-    export_figma_pdf "$node_id" "$pdf_file"
     pdf_to_cmyk_tiff "$pdf_file" "$tiff_file" "$w_px" "$h_px"
     generate_preview "$tiff_file"
 }

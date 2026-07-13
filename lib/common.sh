@@ -44,13 +44,26 @@ export_figma_pdf() {
 
     log "→ Запрашиваем экспорт node ${node_id}..."
 
+    local response
+    response=$(curl -s -w "\n%{http_code}" -H "X-Figma-Token: $FIGMA_TOKEN" \
+        "https://api.figma.com/v1/images/${FILE_KEY}?ids=${node_id}&format=pdf")
+
+    local http_code
+    http_code=$(echo "$response" | tail -1)
+    local body
+    body=$(echo "$response" | sed '$d')
+
+    if [ "$http_code" != "200" ]; then
+        log "❌ HTTP ${http_code}: ${body}"
+        exit 1
+    fi
+
     local image_url
-    image_url=$(curl -s -H "X-Figma-Token: $FIGMA_TOKEN" \
-        "https://api.figma.com/v1/images/${FILE_KEY}?ids=${node_id}&format=pdf" \
-        | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['images']['${node_id}'])")
+    image_url=$(echo "$body" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['images']['${node_id}'])")
 
     if [ "$image_url" = "None" ] || [ -z "$image_url" ]; then
         log "❌ Ошибка: не удалось получить URL для node ${node_id}"
+        log "   Ответ API: ${body}"
         exit 1
     fi
 

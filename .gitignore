@@ -1,2 +1,4 @@
 # Приватный конфиг — не коммитится
 config/settings.sh
+
+print_output/

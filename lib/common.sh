@@ -4,6 +4,9 @@
 
 set -e
 
+# --- Логирование с меткой времени ---
+log() { printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
+
 # --- Загрузка конфигурации ---
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -12,10 +15,10 @@ CONFIG_FILE="${ROOT_DIR}/config/settings.sh"
 if [ -f "$CONFIG_FILE" ]; then
     source "$CONFIG_FILE"
 else
-    echo "❌ Файл конфигурации не найден: $CONFIG_FILE"
-    echo "   Создайте его из примера:"
-    echo "   cp config/settings.example.sh config/settings.sh"
-    echo "   и заполните своими значениями."
+    log "❌ Файл конфигурации не найден: $CONFIG_FILE"
+    log "   Создайте его из примера:"
+    log "   cp config/settings.example.sh config/settings.sh"
+    log "   и заполните своими значениями."
     exit 1
 fi
 
@@ -39,7 +42,7 @@ export_figma_pdf() {
     local node_id="$1"
     local output="$2"
 
-    echo "→ Запрашиваем экспорт node ${node_id}..."
+    log "→ Запрашиваем экспорт node ${node_id}..."
 
     local image_url
     image_url=$(curl -s -H "X-Figma-Token: $FIGMA_TOKEN" \
@@ -47,12 +50,12 @@ export_figma_pdf() {
         | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['images']['${node_id}'])")
 
     if [ "$image_url" = "None" ] || [ -z "$image_url" ]; then
-        echo "❌ Ошибка: не удалось получить URL для node ${node_id}"
+        log "❌ Ошибка: не удалось получить URL для node ${node_id}"
         exit 1
     fi
 
     curl -s -o "$output" "$image_url"
-    echo "✓ PDF сохранён: $output"
+    log "✓ PDF сохранён: $output"
 }
 
 # --- Функция: PDF → CMYK TIFF ---
@@ -62,7 +65,7 @@ pdf_to_cmyk_tiff() {
     local width_px="$3"
     local height_px="$4"
 
-    echo "→ Растеризуем ${width_px}×${height_px} px (${DPI} DPI)..."
+    log "→ Растеризуем ${width_px}×${height_px} px (${DPI} DPI)..."
 
     magick \
         -density "$DPI" \
@@ -76,7 +79,7 @@ pdf_to_cmyk_tiff() {
 
     local filesize
     filesize=$(du -h "$tiff" | cut -f1)
-    echo "✓ Готово: $tiff ($filesize)"
+    log "✓ Готово: $tiff ($filesize)"
 }
 
 # --- Функция: обработка одного фрейма ---
@@ -86,15 +89,15 @@ process_frame() {
     local width_cm="$3"
     local height_cm="$4"
 
-    echo "============================================"
-    echo "  ${name} — полотно ${width_cm}×${height_cm} см"
-    echo "============================================"
+    log "============================================"
+    log "  ${name} — полотно ${width_cm}×${height_cm} см"
+    log "============================================"
 
     local w_px
     local h_px
     w_px=$(cm_to_px "$width_cm" "$DPI")
     h_px=$(cm_to_px "$height_cm" "$DPI")
-    echo "  Размер: ${w_px}×${h_px} px (~$(( w_px * h_px / 1000000 )) Мп)"
+    log "  Размер: ${w_px}×${h_px} px (~$(( w_px * h_px / 1000000 )) Мп)"
 
     local pdf_file="${OUTPUT_DIR}/${name}_export.pdf"
     local tiff_file="${OUTPUT_DIR}/${name}_${width_cm}x${height_cm}cm_${DPI}dpi_cmyk.tiff"

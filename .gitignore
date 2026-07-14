@@ -2,5 +2,4 @@
 config/settings.sh
 
 print_output/
-other/
 .DS_Store

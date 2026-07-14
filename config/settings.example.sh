@@ -13,4 +13,5 @@ HEIGHT_CM_2=210
 # === Общие настройки ===
 DPI=300
 CMYK_PROFILE="/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc"
-OUTPUT_DIR="./print_output"
+INPUT_DIR="./input"
+OUTPUT_DIR="./output"

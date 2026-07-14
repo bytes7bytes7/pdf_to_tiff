@@ -1,7 +1,7 @@
 #!/bin/bash
 # === Фрейм 210×280 см ===
 # Использование:
-#   ./frame_210x280.sh                    # ищет print_output/pdf/frame1.pdf
+#   ./frame_210x280.sh                    # ищет input/frame1.pdf
 #   ./frame_210x280.sh путь/к/файлу.pdf    # использует указанный PDF
 source "$(dirname "$0")/lib/common.sh"
 

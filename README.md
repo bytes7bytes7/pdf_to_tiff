@@ -36,7 +36,7 @@ cp config/settings.example.sh config/settings.sh
 # 2. Проверь путь к CMYK-профилю в config/settings.sh
 #    По умолчанию: /System/Library/ColorSync/Profiles/Generic CMYK Profile.icc
 
-# 3. Положи PDF в print_output/pdf/
+# 3. Положи PDF в input/
 #    frame1.pdf — для 210×280 см
 #    frame2.pdf — для 210×340 см
 
@@ -59,8 +59,8 @@ cp config/settings.example.sh config/settings.sh
 │   └── settings.sh         # Локальный конфиг (не коммитится в Git)
 ├── lib/
 │   └── common.sh           # Общая библиотека: логгирование, растеризация, превью
-└── print_output/           # Результаты конвертации
-    ├── pdf/                # Исходные PDF (frame1.pdf, frame2.pdf)
+├── input/                  # Исходные PDF (frame1.pdf, frame2.pdf)
+└── output/                 # Результаты конвертации
     ├── tiff/               # Готовые CMYK TIFF
     └── jpg/                # sRGB превью для просмотра
 ```
@@ -77,7 +77,8 @@ cp config/settings.example.sh config/settings.sh
 | `HEIGHT_CM_2` | 210 | Высота фрейма #2 (в см) |
 | `DPI` | 300 | Разрешение растеризации |
 | `CMYK_PROFILE` | Generic CMYK Profile.icc | Путь к CMYK ICC-профилю |
-| `OUTPUT_DIR` | `./print_output` | Директория для результатов |
+| `INPUT_DIR` | `./input` | Директория с исходными PDF |
+| `OUTPUT_DIR` | `./output` | Директория для результатов |
 
 Переменные можно также задать через окружение перед запуском:
 

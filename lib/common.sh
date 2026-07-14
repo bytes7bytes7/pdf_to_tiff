@@ -25,9 +25,10 @@ fi
 # --- Проверка обязательных переменных ---
 : "${DPI:=300}"
 : "${CMYK_PROFILE:?Укажите CMYK_PROFILE в config/settings.sh}"
-: "${OUTPUT_DIR:=./print_output}"
+: "${INPUT_DIR:=./input}"
+: "${OUTPUT_DIR:=./output}"
 
-mkdir -p "$OUTPUT_DIR"/{pdf,tiff,jpg}
+mkdir -p "$OUTPUT_DIR"/{tiff,jpg}
 
 # --- Функция: см → пиксели ---
 cm_to_px() {
@@ -84,12 +85,12 @@ generate_preview() {
 
 # --- Функция: обработка одного фрейма ---
 # Аргументы: name width_cm height_cm [pdf_path]
-#   pdf_path — путь к PDF (по умолчанию: print_output/pdf/<name>.pdf)
+#   pdf_path — путь к PDF (по умолчанию: input/<name>.pdf)
 process_frame() {
     local name="$1"
     local width_cm="$2"
     local height_cm="$3"
-    local pdf_file="${4:-${OUTPUT_DIR}/pdf/${name}.pdf}"
+    local pdf_file="${4:-${INPUT_DIR}/${name}.pdf}"
 
     log "============================================"
     log "  ${name} — полотно ${width_cm}×${height_cm} см"
@@ -104,7 +105,7 @@ process_frame() {
     if [ ! -f "$pdf_file" ]; then
         log "❌ PDF не найден: $pdf_file"
         log "   Использование: $0 [путь_к_pdf]"
-        log "   Или положи PDF в ${OUTPUT_DIR}/pdf/${name}.pdf"
+        log "   Или положи PDF в ${INPUT_DIR}/${name}.pdf"
         exit 1
     fi
     log "→ Используем PDF: $pdf_file"

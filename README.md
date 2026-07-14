@@ -2,14 +2,11 @@
 
 Конвертация PDF, экспортированных из Figma, в CMYK TIFF для широкоформатной печати.
 
-Поддерживается два размера полотна:
+Размеры полотна передаются как обязательные параметры при запуске:
 
-| Скрипт | Размер полотна |
-|---|---|
-| `frame_210x280.sh` | 210 × 280 см |
-| `frame_210x340.sh` | 210 × 340 см |
-
-Размеры переопределяются через переменные окружения или `config/settings.sh`.
+```bash
+./main.sh <ширина_см> <высота_см> [путь_к_pdf]
+```
 
 ## Возможности
 
@@ -37,29 +34,26 @@ cp config/settings.example.sh config/settings.sh
 #    По умолчанию: /System/Library/ColorSync/Profiles/Generic CMYK Profile.icc
 
 # 3. Положи PDF в input/
-#    frame1.pdf — для 210×280 см
-#    frame2.pdf — для 210×340 см
 
-# 4. Запусти конвертацию
-./frame_210x280.sh
-./frame_210x340.sh
+# 4. Запусти конвертацию с нужными размерами полотна
+./main.sh 280 210                    # 280×210 см, PDF = input/frame.pdf
+./main.sh 340 210                    # 340×210 см, PDF = input/frame.pdf
 
 # Или укажи путь к PDF явно
-./frame_210x280.sh path/to/my_frame.pdf
+./main.sh 280 210 path/to/my_frame.pdf
 ```
 
 ## Структура проекта
 
 ```
 .
-├── frame_210x280.sh        # Скрипт для фрейма 210×280 см
-├── frame_210x340.sh        # Скрипт для фрейма 210×340 см
+├── main.sh                 # Основной скрипт (ширина и высота — параметры)
 ├── config/
 │   ├── settings.example.sh # Пример конфигурации
 │   └── settings.sh         # Локальный конфиг (не коммитится в Git)
 ├── lib/
 │   └── common.sh           # Общая библиотека: логгирование, растеризация, превью
-├── input/                  # Исходные PDF (frame1.pdf, frame2.pdf)
+├── input/                  # Исходные PDF
 └── output/                 # Результаты конвертации
     ├── tiff/               # Готовые CMYK TIFF
     └── jpg/                # sRGB превью для просмотра
@@ -71,10 +65,6 @@ cp config/settings.example.sh config/settings.sh
 
 | Переменная | По умолчанию | Описание |
 |---|---|---|
-| `WIDTH_CM_1` | 280 | Ширина фрейма #1 (в см) |
-| `HEIGHT_CM_1` | 210 | Высота фрейма #1 (в см) |
-| `WIDTH_CM_2` | 340 | Ширина фрейма #2 (в см) |
-| `HEIGHT_CM_2` | 210 | Высота фрейма #2 (в см) |
 | `DPI` | 300 | Разрешение растеризации |
 | `CMYK_PROFILE` | Generic CMYK Profile.icc | Путь к CMYK ICC-профилю |
 | `INPUT_DIR` | `./input` | Директория с исходными PDF |
@@ -83,5 +73,5 @@ cp config/settings.example.sh config/settings.sh
 Переменные можно также задать через окружение перед запуском:
 
 ```bash
-DPI=150 ./frame_210x280.sh
+DPI=150 ./main.sh 280 210
 ```

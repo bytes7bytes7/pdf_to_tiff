@@ -5,7 +5,7 @@
 Размеры полотна передаются как именованные параметры при запуске:
 
 ```bash
-./main.sh --width <см> --height <см> [путь_к_pdf]
+./main.sh --width <см> --height <см> [--dpi <dpi>] [путь_к_pdf]
 ```
 
 ## Возможности
@@ -36,8 +36,8 @@ cp config/settings.example.sh config/settings.sh
 # 3. Положи PDF в input/
 
 # 4. Запусти конвертацию с нужными размерами полотна
-./main.sh --width 280 --height 210                    # 280×210 см, PDF = input/frame.pdf
-./main.sh -w 340 -h 210                               # короткие флаги
+./main.sh --width 280 --height 210                    # 280×210 см, DPI=300 (по умолчанию)
+./main.sh -w 340 -h 210 -d 150                        # DPI=150
 
 # Или укажи путь к PDF явно
 ./main.sh --width 280 --height 210 path/to/my_frame.pdf
@@ -70,8 +70,8 @@ cp config/settings.example.sh config/settings.sh
 | `INPUT_DIR` | `./input` | Директория с исходными PDF |
 | `OUTPUT_DIR` | `./output` | Директория для результатов |
 
-Переменные можно также задать через окружение перед запуском:
+DPI также можно переопределить через параметр `--dpi`:
 
 ```bash
-DPI=150 ./main.sh --width 280 --height 210
+./main.sh --width 280 --height 210 --dpi 150
 ```

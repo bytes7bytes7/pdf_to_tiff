@@ -50,10 +50,8 @@
 ## Быстрый старт
 
 ```bash
-# 1. Положи PDF в input/
-
-# 2. Запусти конвертацию с нужными размерами полотна
-./main.sh --width 280 --height 210 --pdf input/frame.pdf
+# Запусти конвертацию с нужными размерами полотна
+./main.sh --width 280 --height 210 --pdf frame.pdf
 ./main.sh -w 340 -h 210 -p my.pdf -d 150 -o ./out
 
 # Если авто-детект CMYK-профиля не сработал, укажи путь вручную:
@@ -66,16 +64,12 @@
 ```
 .
 ├── main.sh                 # Основной скрипт
-├── lib/
-│   ├── common.sh           # Общая библиотека: логгирование, растеризация, превью
-│   └── platform/           # Платформенный слой
-│       ├── detect.sh       # Определение ОС (darwin / windows)
-│       ├── darwin.sh       # Дефолты для macOS
-│       └── windows.sh      # Дефолты для Windows (Git Bash)
-├── input/                  # Исходные PDF
-└── output/                 # Результаты конвертации
-    ├── tiff/               # Готовые CMYK TIFF
-    └── jpg/                # sRGB превью для просмотра
+└── lib/
+    ├── common.sh           # Общая библиотека: логгирование, растеризация, превью
+    └── platform/           # Платформенный слой
+        ├── detect.sh       # Определение ОС (darwin / windows)
+        ├── darwin.sh       # Дефолты для macOS
+        └── windows.sh      # Дефолты для Windows (Git Bash)
 ```
 
 ## Добавление новой ОС

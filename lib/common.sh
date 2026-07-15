@@ -128,17 +128,18 @@ generate_preview() {
     log "✓ Превью: $preview"
 }
 
-# --- Функция: обработка одного фрейма ---
-# Аргументы: name width_cm height_cm [pdf_path]
-#   pdf_path — путь к PDF (по умолчанию: input/<name>.pdf)
+# --- Функция: обработка одного PDF ---
+# Аргументы: width_cm height_cm pdf_path
 process_frame() {
-    local name="$1"
-    local width_cm="$2"
-    local height_cm="$3"
-    local pdf_file="${4:-${INPUT_DIR}/${name}.pdf}"
+    local width_cm="$1"
+    local height_cm="$2"
+    local pdf_file="$3"
+
+    local pdf_basename
+    pdf_basename="$(basename "$pdf_file" .pdf)"
 
     log "============================================"
-    log "  ${name} — полотно ${width_cm}×${height_cm} см"
+    log "  ${pdf_basename} — полотно ${width_cm}×${height_cm} см"
     log "============================================"
 
     local w_px
@@ -149,14 +150,9 @@ process_frame() {
 
     if [ ! -f "$pdf_file" ]; then
         log "❌ PDF не найден: $pdf_file"
-        log "   Использование: $0 [путь_к_pdf]"
-        log "   Или положи PDF в ${INPUT_DIR}/${name}.pdf"
         exit 1
     fi
     log "→ Используем PDF: $pdf_file"
-
-    local pdf_basename
-    pdf_basename="$(basename "$pdf_file" .pdf)"
 
     local tiff_file="${OUTPUT_DIR}/tiff/${pdf_basename}.tiff"
 

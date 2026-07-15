@@ -1,6 +1,6 @@
-# Figma → CMYK TIFF
+# PDF → CMYK TIFF
 
-Конвертация PDF, экспортированных из Figma, в CMYK TIFF для широкоформатной печати.
+Конвертация PDF в CMYK TIFF для широкоформатной печати.
 
 Поддерживаемые ОС: **macOS** • **Windows** (Git Bash)
 

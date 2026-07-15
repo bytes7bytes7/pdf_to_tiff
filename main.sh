@@ -65,7 +65,7 @@ if [ -z "$WIDTH_CM" ] || [ -z "$HEIGHT_CM" ] || [ -z "$PDF_PATH" ]; then
     usage
 fi
 
-process_frame "frame" "$WIDTH_CM" "$HEIGHT_CM" "$PDF_PATH"
+process_frame "$WIDTH_CM" "$HEIGHT_CM" "$PDF_PATH"
 
 log ""
 log "✅ Готово: $(ls -t "${OUTPUT_DIR}"/tiff/*.tiff 2>/dev/null | head -1)"

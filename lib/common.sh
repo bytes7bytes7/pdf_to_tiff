@@ -71,26 +71,82 @@ pdf_to_cmyk_tiff() {
     local supersample_dpi=$((DPI * 2))
     log "→ Растеризуем ${width_px}×${height_px} px (${DPI} DPI, суперсэмплинг ${supersample_dpi} DPI)..."
 
-    magick \
-        -density "$supersample_dpi" \
-        "$pdf" \
-        -resample "$DPI" \
-        -resize "${width_px}x${height_px}!" \
-        -filter Lanczos \
-        -background white \
-        -flatten \
-        -alpha off \
-        -colorspace CMYK \
-        -profile "$CMYK_PROFILE" \
-        -depth 8 \
-        -compress LZW \
-        -units PixelsPerInch \
-        -density "$DPI" \
-        "$tiff"
+    if [ "${VERBOSE:-0}" = "1" ]; then
+        # --- Verbose: запускаем magick с -monitor, выводим всё как есть ---
+        magick \
+            -monitor \
+            -density "$supersample_dpi" \
+            "$pdf" \
+            -resample "$DPI" \
+            -resize "${width_px}x${height_px}!" \
+            -filter Lanczos \
+            -background white \
+            -flatten \
+            -alpha off \
+            -colorspace CMYK \
+            -profile "$CMYK_PROFILE" \
+            -depth 8 \
+            -compress LZW \
+            -units PixelsPerInch \
+            -density "$DPI" \
+            "$tiff"
+    else
+        # --- Обычный режим: спиннер + таймер ---
+        magick \
+            -density "$supersample_dpi" \
+            "$pdf" \
+            -resample "$DPI" \
+            -resize "${width_px}x${height_px}!" \
+            -filter Lanczos \
+            -background white \
+            -flatten \
+            -alpha off \
+            -colorspace CMYK \
+            -profile "$CMYK_PROFILE" \
+            -depth 8 \
+            -compress LZW \
+            -units PixelsPerInch \
+            -density "$DPI" \
+            "$tiff" &
+
+        local magick_pid=$!
+        _spinner "$magick_pid"
+        local exit_code=$?
+
+        if [ $exit_code -ne 0 ]; then
+            log "❌ Ошибка при растеризации (код $exit_code)"
+            exit 1
+        fi
+    fi
 
     local filesize
     filesize=$(du -h "$tiff" | cut -f1)
     log "✓ Готово: $tiff ($filesize)"
+}
+
+# --- Анимированный спиннер с таймером ---
+# Запускается пока указанный PID жив.
+# Использование: long_running_command & _spinner $!
+_spinner() {
+    local pid=$1
+    local delay=0.1
+    local spinstr='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
+    local start_time
+    start_time=$(date +%s)
+    local i=0
+
+    while kill -0 "$pid" 2>/dev/null; do
+        local elapsed
+        elapsed=$(( $(date +%s) - start_time ))
+        local char="${spinstr:$i:1}"
+        printf "\r  %s  (прошло %dс)  " "$char" "$elapsed"
+        i=$(( (i + 1) % ${#spinstr} ))
+        sleep "$delay"
+    done
+    # Зачищаем строку спиннера пробелами
+    printf "\r%*s\r" 60 ""
+    wait "$pid"
+    return $?
 }
 
 # --- Функция: создание sRGB-превью для просмотра на macOS ---

@@ -11,6 +11,7 @@
 DPI=300
 CMYK_PROFILE=""
 OUTPUT_DIR="./output"
+VERBOSE=0
 
 source "$(dirname "$0")/lib/common.sh"
 
@@ -26,6 +27,7 @@ usage() {
     echo "  -d, --dpi            Разрешение растеризации (по умолчанию: 300)"
     echo "  -c, --cmyk-profile   Путь к CMYK ICC-профилю (по умолчанию: авто-детект)"
     echo "  -o, --output-dir     Директория для результатов (по умолчанию: ./output)"
+    echo "  -v, --verbose        Подробный вывод ImageMagick (по умолчанию: выкл)"
     echo ""
     echo "Примеры:"
     echo "  $0 --width 280 --height 210 --pdf input/frame.pdf"
@@ -62,6 +64,10 @@ while [[ $# -gt 0 ]]; do
         -o|--output-dir)
             OUTPUT_DIR="$2"
             shift 2
+            ;;
+        -v|--verbose)
+            VERBOSE=1
+            shift
             ;;
         --help)
             usage

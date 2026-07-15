@@ -91,10 +91,12 @@ fi
 
 # --- Сводка настроек ---
 # CMYK_PROFILE уже разрешён внутри common.sh
-if [ -n "${DEFAULT_CMYK_PROFILE:-}" ] && [ "$CMYK_PROFILE" = "$DEFAULT_CMYK_PROFILE" ]; then
+if [ -z "$CMYK_PROFILE" ]; then
+    _cmyk_label="базовая (без профиля)"
+elif [ -n "${DEFAULT_CMYK_PROFILE:-}" ] && [ "$CMYK_PROFILE" = "$DEFAULT_CMYK_PROFILE" ]; then
     _cmyk_label="$CMYK_PROFILE (авто)"
 else
-    _cmyk_label="${CMYK_PROFILE:-—}"
+    _cmyk_label="$CMYK_PROFILE"
 fi
 
 log "============================================"

@@ -17,8 +17,9 @@ if [ -z "${CMYK_PROFILE:-}" ]; then
     if [ -n "${DEFAULT_CMYK_PROFILE:-}" ] && [ -f "$DEFAULT_CMYK_PROFILE" ]; then
         CMYK_PROFILE="$DEFAULT_CMYK_PROFILE"
     else
-        log "❌ CMYK-профиль не найден. Укажите его через --cmyk-profile"
-        exit 1
+        log "⚠️  CMYK-профиль не найден, конвертация без профиля (базовая)"
+        log "   Для точной цветопередачи укажите профиль через --cmyk-profile"
+        CMYK_PROFILE=""
     fi
 fi
 
@@ -66,6 +67,13 @@ pdf_to_cmyk_tiff() {
     local height_px="$4"
 
     local supersample_dpi=$((DPI * 2))
+
+    # Аргументы профиля: если задан — добавляем, иначе базовая CMYK-конвертация
+    local profile_args=()
+    if [ -n "${CMYK_PROFILE:-}" ]; then
+        profile_args=(-profile "$CMYK_PROFILE")
+    fi
+
     log "→ Растеризуем ${width_px}×${height_px} px (${DPI} DPI, суперсэмплинг ${supersample_dpi} DPI)..."
 
     if [ "${VERBOSE:-0}" = "1" ]; then
@@ -81,7 +89,7 @@ pdf_to_cmyk_tiff() {
             -flatten \
             -alpha off \
             -colorspace CMYK \
-            -profile "$CMYK_PROFILE" \
+            "${profile_args[@]}" \
             -depth 8 \
             -compress LZW \
             -units PixelsPerInch \
@@ -99,7 +107,7 @@ pdf_to_cmyk_tiff() {
             -flatten \
             -alpha off \
             -colorspace CMYK \
-            -profile "$CMYK_PROFILE" \
+            "${profile_args[@]}" \
             -depth 8 \
             -compress LZW \
             -units PixelsPerInch \

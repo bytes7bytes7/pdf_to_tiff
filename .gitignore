@@ -1,8 +1,1 @@
-# Приватный конфиг — не коммитится
-config/settings.sh
-
-# Входные и выходные файлы
-input/
-output/
-
 .DS_Store

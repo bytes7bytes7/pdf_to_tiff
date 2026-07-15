@@ -52,8 +52,6 @@ check_deps() {
 }
 check_deps
 
-mkdir -p "$OUTPUT_DIR"/{tiff,jpg}
-
 # --- Функция: см → пиксели (используем awk — работает на всех платформах) ---
 cm_to_px() {
     # $1 = см, $2 = DPI
@@ -183,6 +181,8 @@ process_frame() {
         log "❌ PDF не найден: $pdf_file"
         exit 1
     fi
+
+    mkdir -p "$OUTPUT_DIR"/{tiff,jpg}
 
     local tiff_file="${OUTPUT_DIR}/tiff/${pdf_basename}.tiff"
 

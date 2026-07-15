@@ -16,7 +16,6 @@ detect_platform
 if [ -z "${CMYK_PROFILE:-}" ]; then
     if [ -n "${DEFAULT_CMYK_PROFILE:-}" ] && [ -f "$DEFAULT_CMYK_PROFILE" ]; then
         CMYK_PROFILE="$DEFAULT_CMYK_PROFILE"
-        log "→ CMYK-профиль (авто): $CMYK_PROFILE"
     else
         log "❌ CMYK-профиль не найден. Укажите его через --cmyk-profile"
         exit 1
@@ -174,10 +173,6 @@ process_frame() {
     local pdf_basename
     pdf_basename="$(basename "$pdf_file" .pdf)"
 
-    log "============================================"
-    log "  ${pdf_basename} — полотно ${width_cm}×${height_cm} см"
-    log "============================================"
-
     local w_px
     local h_px
     w_px=$(cm_to_px "$width_cm" "$DPI")
@@ -188,7 +183,6 @@ process_frame() {
         log "❌ PDF не найден: $pdf_file"
         exit 1
     fi
-    log "→ Используем PDF: $pdf_file"
 
     local tiff_file="${OUTPUT_DIR}/tiff/${pdf_basename}.tiff"
 

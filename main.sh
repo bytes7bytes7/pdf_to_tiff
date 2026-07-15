@@ -89,6 +89,23 @@ if [ -z "$WIDTH_CM" ] || [ -z "$HEIGHT_CM" ] || [ -z "$PDF_PATH" ]; then
     usage
 fi
 
+# --- Сводка настроек ---
+# CMYK_PROFILE уже разрешён внутри common.sh
+if [ -n "${DEFAULT_CMYK_PROFILE:-}" ] && [ "$CMYK_PROFILE" = "$DEFAULT_CMYK_PROFILE" ]; then
+    _cmyk_label="$CMYK_PROFILE (авто)"
+else
+    _cmyk_label="${CMYK_PROFILE:-—}"
+fi
+
+log "============================================"
+log "  PDF            : $PDF_PATH"
+log "  Размер полотна : ${WIDTH_CM} × ${HEIGHT_CM} см"
+log "  DPI            : $DPI"
+log "  CMYK-профиль   : $_cmyk_label"
+log "  Выходная папка : $OUTPUT_DIR"
+log "  Verbose        : $([ "$VERBOSE" = "1" ] && echo "вкл" || echo "выкл")"
+log "============================================"
+
 process_frame "$WIDTH_CM" "$HEIGHT_CM" "$PDF_PATH"
 
 log ""

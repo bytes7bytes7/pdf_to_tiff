@@ -7,8 +7,24 @@
 Размеры полотна передаются как именованные параметры при запуске:
 
 ```bash
-./main.sh --width <см> --height <см> --pdf <путь> [--dpi <dpi>]
+./main.sh --width <см> --height <см> --pdf <путь> [опции]
 ```
+
+### Обязательные параметры
+
+| Флаг | Описание |
+|------|----------|
+| `-w, --width` | Ширина полотна в сантиметрах |
+| `-h, --height` | Высота полотна в сантиметрах |
+| `-p, --pdf` | Путь к исходному PDF |
+
+### Опции
+
+| Флаг | По умолчанию | Описание |
+|------|-------------|----------|
+| `-d, --dpi` | `300` | Разрешение растеризации |
+| `-c, --cmyk-profile` | *(авто)* | Путь к CMYK ICC-профилю. Если не указан — авто-определение под ОС |
+| `-o, --output-dir` | `./output` | Директория для результатов |
 
 ## Возможности
 
@@ -34,29 +50,22 @@
 ## Быстрый старт
 
 ```bash
-# 1. Создай конфиг из примера
-cp config/settings.example.sh config/settings.sh
+# 1. Положи PDF в input/
 
-# 2. CMYK_PROFILE можно оставить пустым — скрипт сам найдёт подходящий для твоей ОС.
-#    Если авто-детект не сработал, укажи путь в config/settings.sh вручную:
-#    macOS:   /System/Library/ColorSync/Profiles/Generic CMYK Profile.icc
-#    Windows: /c/Windows/System32/spool/drivers/color/USWebCoatedSWOP.icc
-
-# 3. Положи PDF в input/
-
-# 4. Запусти конвертацию с нужными размерами полотна
+# 2. Запусти конвертацию с нужными размерами полотна
 ./main.sh --width 280 --height 210 --pdf input/frame.pdf
-./main.sh -w 340 -h 210 -p my.pdf -d 150              # DPI=150
+./main.sh -w 340 -h 210 -p my.pdf -d 150 -o ./out
+
+# Если авто-детект CMYK-профиля не сработал, укажи путь вручную:
+# macOS:   -c "/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc"
+# Windows: -c "/c/Windows/System32/spool/drivers/color/USWebCoatedSWOP.icc"
 ```
 
 ## Структура проекта
 
 ```
 .
-├── main.sh                 # Основной скрипт (ширина и высота — параметры)
-├── config/
-│   ├── settings.example.sh # Пример конфигурации
-│   └── settings.sh         # Локальный конфиг (не коммитится в Git)
+├── main.sh                 # Основной скрипт
 ├── lib/
 │   ├── common.sh           # Общая библиотека: логгирование, растеризация, превью
 │   └── platform/           # Платформенный слой
@@ -67,23 +76,6 @@ cp config/settings.example.sh config/settings.sh
 └── output/                 # Результаты конвертации
     ├── tiff/               # Готовые CMYK TIFF
     └── jpg/                # sRGB превью для просмотра
-```
-
-## Конфигурация
-
-Все настройки в `config/settings.sh`:
-
-| Переменная | По умолчанию | Описание |
-|---|---|---|
-| `DPI` | 300 | Разрешение растеризации |
-| `CMYK_PROFILE` | *(авто)* | Путь к CMYK ICC-профилю. Пустая строка = авто-определение под ОС |
-| `INPUT_DIR` | `./input` | Директория с исходными PDF |
-| `OUTPUT_DIR` | `./output` | Директория для результатов |
-
-DPI также можно переопределить через параметр `--dpi`:
-
-```bash
-./main.sh --width 280 --height 210 --dpi 150
 ```
 
 ## Добавление новой ОС

@@ -1,25 +1,35 @@
 #!/bin/bash
 # === Конвертация PDF → CMYK TIFF ===
 # Использование:
-#   ./main.sh --width <см> --height <см> --pdf <путь> [--dpi <dpi>]
+#   ./main.sh --width <см> --height <см> --pdf <путь> [опции]
 #
 # Примеры:
 #   ./main.sh --width 280 --height 210 --pdf input/frame.pdf
-#   ./main.sh -w 340 -h 210 -p my.pdf -d 150              # DPI=150
+#   ./main.sh -w 340 -h 210 -p my.pdf -d 150 -o ./out
+
+# --- Значения по умолчанию ---
+DPI=300
+CMYK_PROFILE=""
+OUTPUT_DIR="./output"
+
 source "$(dirname "$0")/lib/common.sh"
 
 usage() {
-    echo "Использование: $0 --width <см> --height <см> --pdf <путь> [--dpi <dpi>]"
+    echo "Использование: $0 --width <см> --height <см> --pdf <путь> [опции]"
     echo ""
-    echo "Параметры:"
-    echo "  -w, --width   Ширина полотна в сантиметрах (обязательно)"
-    echo "  -h, --height  Высота полотна в сантиметрах (обязательно)"
-    echo "  -p, --pdf     Путь к исходному PDF (обязательно)"
-    echo "  -d, --dpi     Разрешение растеризации (по умолчанию: 300)"
+    echo "Обязательные параметры:"
+    echo "  -w, --width          Ширина полотна в сантиметрах"
+    echo "  -h, --height         Высота полотна в сантиметрах"
+    echo "  -p, --pdf            Путь к исходному PDF"
+    echo ""
+    echo "Опции:"
+    echo "  -d, --dpi            Разрешение растеризации (по умолчанию: 300)"
+    echo "  -c, --cmyk-profile   Путь к CMYK ICC-профилю (по умолчанию: авто-детект)"
+    echo "  -o, --output-dir     Директория для результатов (по умолчанию: ./output)"
     echo ""
     echo "Примеры:"
     echo "  $0 --width 280 --height 210 --pdf input/frame.pdf"
-    echo "  $0 -w 340 -h 210 -p my.pdf -d 150"
+    echo "  $0 -w 340 -h 210 -p my.pdf -d 150 -o ./out"
     exit 1
 }
 
@@ -43,6 +53,14 @@ while [[ $# -gt 0 ]]; do
             ;;
         -d|--dpi)
             DPI="$2"
+            shift 2
+            ;;
+        -c|--cmyk-profile)
+            CMYK_PROFILE="$2"
+            shift 2
+            ;;
+        -o|--output-dir)
+            OUTPUT_DIR="$2"
             shift 2
             ;;
         --help)

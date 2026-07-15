@@ -7,38 +7,18 @@ set -e
 # --- Логирование с меткой времени ---
 log() { printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
-# --- Загрузка конфигурации ---
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(dirname "$SCRIPT_DIR")"
-CONFIG_FILE="${ROOT_DIR}/config/settings.sh"
-
-if [ -f "$CONFIG_FILE" ]; then
-    source "$CONFIG_FILE"
-else
-    log "❌ Файл конфигурации не найден: $CONFIG_FILE"
-    log "   Создайте его из примера:"
-    log "   cp config/settings.example.sh config/settings.sh"
-    log "   и заполните своими значениями."
-    exit 1
-fi
-
 # --- Определение ОС и платформенных дефолтов ---
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/platform/detect.sh"
 detect_platform
 
-# --- Проверка обязательных переменных ---
-: "${DPI:=300}"
-: "${INPUT_DIR:=./input}"
-: "${OUTPUT_DIR:=./output}"
-
-# CMYK_PROFILE: если не задан в конфиге — берём платформенный дефолт
+# CMYK_PROFILE: если не задан — берём платформенный дефолт
 if [ -z "${CMYK_PROFILE:-}" ]; then
     if [ -n "${DEFAULT_CMYK_PROFILE:-}" ] && [ -f "$DEFAULT_CMYK_PROFILE" ]; then
         CMYK_PROFILE="$DEFAULT_CMYK_PROFILE"
         log "→ CMYK-профиль (авто): $CMYK_PROFILE"
     else
-        log "❌ CMYK_PROFILE не задан, а платформенный дефолт не найден."
-        log "   Укажите CMYK_PROFILE в config/settings.sh"
+        log "❌ CMYK-профиль не найден. Укажите его через --cmyk-profile"
         exit 1
     fi
 fi

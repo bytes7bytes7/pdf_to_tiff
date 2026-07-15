@@ -1,6 +1,6 @@
 #!/bin/bash
 # === ОБЩАЯ БИБЛИОТЕКА ===
-# Подгружается скриптами frame_*.sh
+# Подгружается скриптами main.sh и другими
 
 set -e
 
@@ -22,18 +22,63 @@ else
     exit 1
 fi
 
+# --- Определение ОС и платформенных дефолтов ---
+source "${SCRIPT_DIR}/platform/detect.sh"
+detect_platform
+
 # --- Проверка обязательных переменных ---
 : "${DPI:=300}"
-: "${CMYK_PROFILE:?Укажите CMYK_PROFILE в config/settings.sh}"
 : "${INPUT_DIR:=./input}"
 : "${OUTPUT_DIR:=./output}"
 
+# CMYK_PROFILE: если не задан в конфиге — берём платформенный дефолт
+if [ -z "${CMYK_PROFILE:-}" ]; then
+    if [ -n "${DEFAULT_CMYK_PROFILE:-}" ] && [ -f "$DEFAULT_CMYK_PROFILE" ]; then
+        CMYK_PROFILE="$DEFAULT_CMYK_PROFILE"
+        log "→ CMYK-профиль (авто): $CMYK_PROFILE"
+    else
+        log "❌ CMYK_PROFILE не задан, а платформенный дефолт не найден."
+        log "   Укажите CMYK_PROFILE в config/settings.sh"
+        exit 1
+    fi
+fi
+
+# --- Проверка зависимостей ---
+check_deps() {
+    local missing=()
+
+    if ! command -v magick &>/dev/null; then
+        missing+=("ImageMagick (magick)")
+    fi
+    if ! command -v awk &>/dev/null; then
+        missing+=("awk")
+    fi
+
+    if [ ${#missing[@]} -gt 0 ]; then
+        log "❌ Не хватает зависимостей: ${missing[*]}"
+        log ""
+        case "$PLATFORM" in
+            darwin)
+                log "   Установите через Homebrew:"
+                log "   brew install imagemagick"
+                ;;
+            windows)
+                log "   Скачайте ImageMagick с https://imagemagick.org/script/download.php#windows"
+                log "   При установке отметьте «Install legacy utilities» и «Add to PATH»."
+                log "   Перезапустите Git Bash после установки."
+                ;;
+        esac
+        exit 1
+    fi
+}
+check_deps
+
 mkdir -p "$OUTPUT_DIR"/{tiff,jpg}
 
-# --- Функция: см → пиксели ---
+# --- Функция: см → пиксели (используем awk — работает на всех платформах) ---
 cm_to_px() {
     # $1 = см, $2 = DPI
-    echo "scale=0; ($1 * $2) / 2.54" | bc
+    awk "BEGIN { printf \"%.0f\", ($1 * $2) / 2.54 }"
 }
 
 # --- Функция: PDF → CMYK TIFF ---

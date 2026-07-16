@@ -106,7 +106,7 @@ pdf_to_cmyk_tiff() {
             -density "$DPI" \
             "$tiff"
     else
-        # --- Обычный режим: спиннер + таймер ---
+        # --- Обычный режим: без вывода ---
         magick \
             -density "$supersample_dpi" \
             "$pdf" \
@@ -122,46 +122,12 @@ pdf_to_cmyk_tiff() {
             -compress LZW \
             -units PixelsPerInch \
             -density "$DPI" \
-            "$tiff" &
-
-        local magick_pid=$!
-        _spinner "$magick_pid"
-        local exit_code=$?
-
-        if [ $exit_code -ne 0 ]; then
-            log "❌ Ошибка при растеризации (код $exit_code)"
-            exit 1
-        fi
+            "$tiff"
     fi
 
     local filesize
     filesize=$(du -h "$tiff" | cut -f1)
     log "✓ Готово: $tiff ($filesize)"
-}
-
-# --- Анимированный спиннер с таймером ---
-# Запускается пока указанный PID жив.
-# Использование: long_running_command & _spinner $!
-_spinner() {
-    local pid=$1
-    local delay=0.1
-    local spinstr='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
-    local start_time
-    start_time=$(date +%s)
-    local i=0
-
-    while kill -0 "$pid" 2>/dev/null; do
-        local elapsed
-        elapsed=$(( $(date +%s) - start_time ))
-        local char="${spinstr:$i:1}"
-        printf "\r  %s  (прошло %dс)  " "$char" "$elapsed"
-        i=$(( (i + 1) % ${#spinstr} ))
-        sleep "$delay"
-    done
-    # Зачищаем строку спиннера пробелами
-    printf "\r%*s\r" 60 ""
-    wait "$pid"
-    return $?
 }
 
 # --- Функция: создание sRGB-превью для просмотра на macOS ---

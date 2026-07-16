@@ -34,17 +34,31 @@ check_deps() {
         missing+=("awk")
     fi
 
+    # Ghostscript нужен ImageMagick для чтения PDF
+    local gs_cmd
+    case "$PLATFORM" in
+        windows) gs_cmd="gswin64c" ;;
+        *)       gs_cmd="gs" ;;
+    esac
+    if ! command -v "$gs_cmd" &>/dev/null; then
+        missing+=("Ghostscript ($gs_cmd)")
+    fi
+
     if [ ${#missing[@]} -gt 0 ]; then
         log "❌ Не хватает зависимостей: ${missing[*]}"
         log ""
         case "$PLATFORM" in
             darwin)
                 log "   Установите через Homebrew:"
-                log "   brew install imagemagick"
+                log "   brew install imagemagick ghostscript"
                 ;;
             windows)
-                log "   Скачайте ImageMagick с https://imagemagick.org/script/download.php#windows"
-                log "   При установке отметьте «Install legacy utilities» и «Add to PATH»."
+                log "   Скачайте и установите:"
+                log "   • ImageMagick: https://imagemagick.org/script/download.php#windows"
+                log "     При установке отметьте «Install legacy utilities» и «Add to PATH»."
+                log "   • Ghostscript: https://ghostscript.com/releases/gsdnld.html"
+                log "     Выберите «Ghostscript AGPL Release» для Windows (64-bit)."
+                log "     При установке отметьте «Add to PATH»."
                 log "   Перезапустите Git Bash после установки."
                 ;;
         esac

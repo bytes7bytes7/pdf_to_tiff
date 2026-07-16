@@ -16,10 +16,6 @@ detect_platform
 if [ -z "${CMYK_PROFILE:-}" ]; then
     if [ -n "${DEFAULT_CMYK_PROFILE:-}" ] && [ -f "$DEFAULT_CMYK_PROFILE" ]; then
         CMYK_PROFILE="$DEFAULT_CMYK_PROFILE"
-    else
-        log "⚠️  CMYK-профиль не найден, конвертация без профиля (базовая)"
-        log "   Для точной цветопередачи укажите профиль через --cmyk-profile"
-        CMYK_PROFILE=""
     fi
 fi
 

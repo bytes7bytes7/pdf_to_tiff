@@ -25,9 +25,3 @@ _find_cmyk_profile() {
 }
 
 DEFAULT_CMYK_PROFILE="$(_find_cmyk_profile || true)"
-
-if [ -z "$DEFAULT_CMYK_PROFILE" ]; then
-    log "⚠️  CMYK-профиль не найден автоматически."
-    log "   Укажите CMYK_PROFILE в config/settings.sh вручную."
-    log "   Пример пути: /c/Windows/System32/spool/drivers/color/USWebCoatedSWOP.icc"
-fi
